@@ -1,0 +1,141 @@
+@model MemberManagement.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "仪表盘";
+}
+
+<div class="container">
+    <h2 class="mb-4">仪表盘</h2>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">总成员数</h5>
+                    <h2 class="display-4">@Model.TotalMembers</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">活跃成员数</h5>
+                    <h2 class="display-4">@Model.ActiveMembers</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">快捷操作</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        @if (Model.CanManageMembers)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <a asp-controller="Member" asp-action="Create" class="btn btn-primary btn-block">
+                                    <i class="fas fa-user-plus"></i> 添加新成员
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a asp-controller="Member" asp-action="Index" class="btn btn-info btn-block">
+                                    <i class="fas fa-users"></i> 管理成员
+                                </a>
+                            </div>
+                        }
+                        @if (Model.CanViewAuditLogs)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <a asp-controller="Audit" asp-action="Index" class="btn btn-secondary btn-block">
+                                    <i class="fas fa-history"></i> 查看操作记录
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Members -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">最近添加的成员</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentMembers != null && Model.RecentMembers.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>职业</th>
+                                        <th>赛季</th>
+                                        <th>分组</th>
+                                        <th>状态</th>
+                                        @if (Model.CanManageMembers)
+                                        {
+                                            <th>操作</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var member in Model.RecentMembers.Take(5))
+                                    {
+                                        <tr>
+                                            <td>@member.Name</td>
+                                            <td>@member.Role</td>
+                                            <td>第@((int)member.Season)赛季</td>
+                                            <td>@member.Group</td>
+                                            <td>
+                                                @if (member.IsActive)
+                                                {
+                                                    <span class="badge badge-success">活跃</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-secondary">非活跃</span>
+                                                }
+                                            </td>
+                                            @if (Model.CanManageMembers)
+                                            {
+                                                <td>
+                                                    <a asp-controller="Member" asp-action="Edit" asp-route-id="@member.Id"
+                                                        class="btn btn-sm btn-outline-primary">
+                                                        编辑
+                                                    </a>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (Model.RecentMembers.Count > 5)
+                        {
+                            <div class="text-center mt-3">
+                                <a asp-controller="Member" asp-action="Index" class="btn btn-link">查看所有成员</a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-center mb-0">暂无成员数据</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+}

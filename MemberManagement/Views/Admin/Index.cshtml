@@ -1,0 +1,124 @@
+@model IEnumerable<MemberManagement.Models.User>
+@{
+    ViewData["Title"] = "管理员列表";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>管理员列表</h2>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 添加管理员
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover" id="adminsTable">
+                        <thead>
+                            <tr>
+                                <th>用户名</th>
+                                <th>角色</th>
+                                <th>创建时间</th>
+                                <th>最后登录</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.Where(u => u.Role != UserRole.User))
+                            {
+                                <tr>
+                                    <td>@user.Username</td>
+                                    <td>
+                                        @if (user.Role == UserRole.SuperAdmin)
+                                        {
+                                            <span class="badge badge-danger">超级管理员</span>
+                                        }
+                                        else if (user.Role == UserRole.Admin)
+                                        {
+                                            <span class="badge badge-primary">管理员</span>
+                                        }
+                                    </td>
+                                    <td>@user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>
+                                        @if (user.LastLoginAt.HasValue)
+                                        {
+                                            @user.LastLoginAt.Value.ToString("yyyy-MM-dd HH:mm")
+                                        }
+                                        else
+                                        {
+                                            <span>从未登录</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (user.Role != UserRole.SuperAdmin)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-danger"
+                                                onclick="confirmDelete('@user.Id', '@user.Username')" title="删除">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-center mb-0">暂无管理员数据</p>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除管理员 "<span id="adminName"></span>" 吗？</p>
+                <p class="text-danger">此操作不可撤销！</p>
+            </div>
+            <div class="modal-footer">
+                <form id="deleteForm" asp-action="Delete" method="post">
+                    <input type="hidden" id="adminId" name="id" />
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.24/css/dataTables.bootstrap4.min.css">
+    <script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#adminsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.10.24/i18n/Chinese.json'
+                }
+            });
+        });
+
+        function confirmDelete(id, name) {
+            document.getElementById('adminId').value = id;
+            document.getElementById('adminName').textContent = name;
+            $('#deleteModal').modal('show');
+        }
+    </script>
+}

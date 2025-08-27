@@ -1,0 +1,178 @@
+@model MemberManagement.Models.WikiPage
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Wiki</a></li>
+            <li class="breadcrumb-item"><a asp-action="Category"
+                    asp-route-category="@Model.Category">@Model.Category</a></li>
+            <li class="breadcrumb-item active">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2 mb-0">@Model.Title</h1>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> 编辑
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="markdown-body wiki-content" id="content">
+                @Html.Raw(Model.Content)
+            </div>
+
+            <hr />
+
+            <div class="text-muted small">
+                <p class="mb-0">
+                    创建于：@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                    by @Model.CreatedBy
+                </p>
+                @if (Model.LastModifiedAt.HasValue)
+                {
+                    <p class="mb-0">
+                        最后更新：@Model.LastModifiedAt.Value.ToString("yyyy-MM-dd HH:mm")
+                        by @Model.LastModifiedBy
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Category" asp-route-category="@Model.Category" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> 返回列表
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/4.0.0/github-markdown.min.css">
+    <style>
+        .markdown-body {
+            box-sizing: border-box;
+            min-width: 200px;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .markdown-body h1:first-child {
+            display: none;
+        }
+
+        .markdown-body {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .wiki-content img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 1em auto;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .wiki-content iframe {
+            max-width: 100%;
+            margin: 1em auto;
+            display: block;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .markdown-body pre {
+            background-color: #f6f8fa;
+            border-radius: 3px;
+            padding: 16px;
+            overflow-x: auto;
+        }
+
+        .markdown-body code {
+            background-color: rgba(27, 31, 35, .05);
+            border-radius: 3px;
+            padding: .2em .4em;
+        }
+
+        .markdown-body blockquote {
+            border-left: .25em solid #dfe2e5;
+            color: #6a737d;
+            padding: 0 1em;
+            margin: 1em 0;
+        }
+
+        .markdown-body a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+
+        .markdown-body a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-body table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 1em 0;
+        }
+
+        .markdown-body table th,
+        .markdown-body table td {
+            padding: 6px 13px;
+            border: 1px solid #dfe2e5;
+        }
+
+        .markdown-body table tr:nth-child(2n) {
+            background-color: #f6f8fa;
+        }
+    </style>
+
+    <script>
+        // Make external links open in new tab
+        document.querySelectorAll('#content a').forEach(link => {
+            if (link.hostname !== window.location.hostname) {
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+            }
+        });
+
+        // Lazy load iframes when they come into view
+        document.addEventListener('DOMContentLoaded', function () {
+            const iframes = document.querySelectorAll('iframe');
+            const config = {
+                rootMargin: '50px 0px',
+                threshold: 0.01
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const iframe = entry.target;
+                        if (!iframe.src && iframe.dataset.src) {
+                            iframe.src = iframe.dataset.src;
+                            iframe.removeAttribute('data-src');
+                        }
+                        observer.unobserve(iframe);
+                    }
+                });
+            }, config);
+
+            iframes.forEach(iframe => {
+                if (iframe.src) {
+                    iframe.dataset.src = iframe.src;
+                    iframe.removeAttribute('src');
+                }
+                observer.observe(iframe);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,69 @@
+@model IEnumerable<MemberManagement.Models.WikiPage>
+@{
+    ViewData["Title"] = ViewBag.Category.ToString();
+    var category = (MemberManagement.Models.WikiCategory)ViewBag.Category;
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-action="Index">Wiki</a></li>
+                    <li class="breadcrumb-item active">@category</li>
+                </ol>
+            </nav>
+        </div>
+        <a asp-action="Create" asp-route-category="@category" class="btn btn-success">
+            <i class="fas fa-plus"></i> 新建页面
+        </a>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var wikiPage in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@wikiPage.Title</h5>
+                            <p class="card-text text-muted">
+                                <small>
+                                    最后更新：@(wikiPage.LastModifiedAt?.ToString("yyyy-MM-dd HH:mm") ??
+                                                                wikiPage.CreatedAt.ToString("yyyy-MM-dd HH:mm"))
+                                    by @(wikiPage.LastModifiedBy ?? wikiPage.CreatedBy)
+                                </small>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a asp-action="Page" asp-route-id="@wikiPage.Id" class="btn btn-primary">
+                                    <i class="fas fa-book-reader"></i> 阅读
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@wikiPage.Id" class="btn btn-outline-secondary">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center my-5">
+            <div class="mb-4">
+                <i class="fas fa-book fa-4x text-muted"></i>
+            </div>
+            <h3>暂无内容</h3>
+            <p class="text-muted">
+                这个分类下还没有任何页面。<br />
+                点击上方的"新建页面"按钮创建第一个页面。
+            </p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+}

@@ -1,0 +1,248 @@
+@model MemberManagement.Models.WikiPage
+@{
+    ViewData["Title"] = "新建Wiki页面";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Wiki</a></li>
+            <li class="breadcrumb-item"><a asp-action="Category"
+                    asp-route-category="@Model.Category">@Model.Category</a></li>
+            <li class="breadcrumb-item active">新建页面</li>
+        </ol>
+    </nav>
+
+    <form asp-action="Create" method="post" id="wikiForm">
+        <input type="hidden" asp-for="Category" />
+
+        @if (!ViewContext.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach (var modelError in ViewContext.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@modelError.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="form-group">
+            <label asp-for="Title">标题</label>
+            <input asp-for="Title" class="form-control" required placeholder="输入页面标题" />
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <div class="btn-toolbar" role="toolbar">
+                    <div class="btn-group mr-2">
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertMarkdown('**', '**')"
+                            title="粗体">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertMarkdown('*', '*')"
+                            title="斜体">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                    </div>
+                    <div class="btn-group mr-2">
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertMarkdown('# ', '')"
+                            title="标题">
+                            <i class="fas fa-heading"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertMarkdown('- ', '')"
+                            title="列表">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                    <div class="btn-group mr-2">
+                        <button type="button" class="btn btn-outline-secondary" id="uploadImageBtn" title="上传图片">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <input type="file" id="imageInput" style="display: none" accept="image/*" />
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertVideo()" title="插入视频">
+                            <i class="fas fa-video"></i>
+                        </button>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-outline-secondary" onclick="insertMarkdown('[', '](链接地址)')"
+                            title="插入链接">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label asp-for="Content">内容（Markdown格式）</label>
+                    <textarea asp-for="Content" class="form-control" rows="20" id="markdownEditor" required
+                        placeholder="在此输入内容，支持Markdown格式"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>预览</label>
+                    <div id="preview" class="border p-3 rounded markdown-body"
+                        style="min-height: 485px; max-height: 485px; overflow-y: auto;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group d-flex justify-content-between">
+            <a asp-action="Category" asp-route-category="@Model.Category" class="btn btn-secondary">
+                <i class="fas fa-times"></i> 取消
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> 保存
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Video Modal -->
+<div class="modal fade" id="videoModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">插入视频</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>视频链接</label>
+                    <input type="text" class="form-control" id="videoUrl" placeholder="支持Bilibili和YouTube链接" />
+                    <small class="form-text text-muted">
+                        例如：https://www.bilibili.com/video/BV1xx411c7mD 或 https://youtu.be/xxxxx
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="embedVideo()">插入</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/4.0.0/github-markdown.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/2.1.3/marked.min.js"></script>
+    <script>
+        // 配置marked以支持HTML内容
+        marked.setOptions({
+            breaks: true,
+            sanitize: false, // 允许HTML
+            smartLists: true,
+            smartypants: true,
+            xhtml: true,
+            gfm: true,
+            renderer: new marked.Renderer()
+        });
+
+        const editor = document.getElementById('markdownEditor');
+        const preview = document.getElementById('preview');
+
+        function updatePreview() {
+            const markdown = editor.value;
+            const html = marked(markdown);
+            preview.innerHTML = html;
+        }
+
+        editor.addEventListener('input', updatePreview);
+
+        // Initial preview
+        updatePreview();
+
+        function insertMarkdown(prefix, suffix) {
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const selectedText = editor.value.substring(start, end);
+            const newText = prefix + selectedText + suffix;
+
+            editor.value = editor.value.substring(0, start) + newText + editor.value.substring(end);
+            editor.focus();
+            editor.selectionStart = start + prefix.length;
+            editor.selectionEnd = end + prefix.length;
+            updatePreview();
+        }
+
+        // Image upload handling
+        document.getElementById('uploadImageBtn').addEventListener('click', function () {
+            document.getElementById('imageInput').click();
+        });
+
+        document.getElementById('imageInput').addEventListener('change', async function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/Upload/Image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    insertMarkdown('![', `](${result.url})`);
+                } else {
+                    alert('上传失败：' + result.message);
+                }
+            } catch (error) {
+                alert('上传失败：' + error);
+            }
+
+            // Clear the input
+            e.target.value = '';
+        });
+
+        // Video handling
+        function insertVideo() {
+            $('#videoModal').modal('show');
+        }
+
+        async function embedVideo() {
+            const url = document.getElementById('videoUrl').value;
+            if (!url) {
+                alert('请输入视频链接');
+                return;
+            }
+
+            try {
+                const response = await fetch('/Upload/ParseVideo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const start = editor.selectionStart;
+                    editor.value = editor.value.substring(0, start) +
+                        '\n' + result.embedCode + '\n' +
+                        editor.value.substring(start);
+                    updatePreview();
+                    $('#videoModal').modal('hide');
+                } else {
+                    alert('解析视频链接失败：' + result.message);
+                }
+            } catch (error) {
+                alert('解析视频链接失败：' + error);
+            }
+
+            document.getElementById('videoUrl').value = '';
+        }
+    </script>
+}

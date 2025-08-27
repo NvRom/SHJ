@@ -1,0 +1,151 @@
+@model MemberManagement.Models.Member
+@{
+    ViewData["Title"] = "编辑成员";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">编辑成员信息</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedBy" />
+                        <input type="hidden" asp-for="CreatedAt" />
+
+                        @if (!ViewContext.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach (var modelError in ViewContext.ModelState.Values.SelectMany(v => v.Errors))
+                                    {
+                                        <li>@modelError.ErrorMessage</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="form-group">
+                            <label asp-for="MemberId">成员ID</label>
+                            <input asp-for="MemberId" class="form-control" required pattern="\d{11}" title="请输入11位数字ID"
+                                maxlength="11" placeholder="请输入11位数字ID" />
+                            <small class="form-text text-muted">11位数字，例如：10001063718</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Name">姓名</label>
+                            <input asp-for="Name" class="form-control" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Role">职业</label>
+                            <select asp-for="Role" class="form-control" required>
+                                <option value="">请选择职业...</option>
+                                @foreach (var role in Enum.GetValues(typeof(MemberManagement.Models.MemberRole)))
+                                {
+                                    <option value="@role">@role</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Season">赛季</label>
+                            <select asp-for="Season" class="form-control" id="seasonSelect" required>
+                                @foreach (var season in Enum.GetValues(typeof(MemberManagement.Models.Season)))
+                                {
+                                    <option value="@((int)season)">第@((int)season)赛季</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Group">分组</label>
+                            <select asp-for="Group" class="form-control" id="groupSelect" required>
+                                <option value="">请选择分组...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="custom-control custom-switch">
+                                <input asp-for="IsActive" type="checkbox" class="custom-control-input" />
+                                <label class="custom-control-label" asp-for="IsActive">是否活跃</label>
+                            </div>
+                        </div>
+
+                        <!-- 显示创建和修改信息 -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-body">
+                                <small class="text-muted">
+                                    创建时间：@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")
+                                    @if (Model.LastModifiedAt.HasValue)
+                                    {
+                                        <br />
+                                        @:最后修改：@Model.LastModifiedAt.Value.ToString("yyyy-MM-dd HH:mm:ss")
+                                    }
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="form-group d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 返回列表
+                            </a>
+                            <div>
+                                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                                    <i class="fas fa-info-circle"></i> 查看详情
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 保存更改
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+    <script>
+        const season9Groups = @Json.Serialize(Enum.GetNames(typeof(MemberManagement.Models.Season9Group)));
+        const season10Groups = @Json.Serialize(Enum.GetNames(typeof(MemberManagement.Models.Season10Group)));
+        const currentGroup = '@Model.Group';
+
+        function updateGroups() {
+            const seasonSelect = document.getElementById('seasonSelect');
+            const groupSelect = document.getElementById('groupSelect');
+            const season = parseInt(seasonSelect.value);
+
+            // Clear current options
+            groupSelect.innerHTML = '<option value="">请选择分组...</option>';
+
+            // Add new options based on season
+            const groups = season === 9 ? season9Groups : season10Groups;
+            groups.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group;
+                option.textContent = group;
+                if (group === currentGroup) {
+                    option.selected = true;
+                }
+                groupSelect.appendChild(option);
+            });
+        }
+
+        document.getElementById('seasonSelect').addEventListener('change', updateGroups);
+
+        // Initialize groups on page load
+        updateGroups();
+
+        // Member ID validation
+        const memberIdInput = document.getElementById('MemberId');
+        memberIdInput.addEventListener('input', function () {
+            this.value = this.value.replace(/[^\d]/g, '').slice(0, 11);
+        });
+    </script>
+}

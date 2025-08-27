@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "管理中心";
+}
+
+<div class="container">
+    <h2 class="mb-4">管理中心</h2>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-users"></i> 成员管理
+                    </h5>
+                    <p class="card-text">管理团队成员信息，包括添加、编辑和删除成员。</p>
+                    <a asp-controller="Member" asp-action="Index" class="btn btn-primary">
+                        进入成员管理 <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        @if (User.IsInRole("SuperAdmin"))
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-user-shield"></i> 管理员管理
+                        </h5>
+                        <p class="card-text">管理系统管理员账号，包括添加和删除管理员。</p>
+                        <a asp-controller="Admin" asp-action="Index" class="btn btn-primary">
+                            进入管理员管理 <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-history"></i> 操作记录
+                        </h5>
+                        <p class="card-text">查看系统操作日志和审计记录。</p>
+                        <a asp-controller="Audit" asp-action="Index" class="btn btn-primary">
+                            查看操作记录 <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <h5 class="alert-heading">
+            <i class="fas fa-info-circle"></i> 提示
+        </h5>
+        <p class="mb-0">
+            选择上方的功能卡片进入相应的管理页面。
+            @if (User.IsInRole("SuperAdmin"))
+            {
+                <text>您是超级管理员，可以访问所有管理功能。</text>
+            }
+            else
+            {
+                <text>您是管理员，可以管理成员信息。</text>
+            }
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/js/all.min.js"></script>
+}
